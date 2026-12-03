@@ -1,16 +1,14 @@
 import { motion } from "framer-motion";
 import { skills, skillGroups } from "../../data/skills.data";
-import { useReducedMotion } from "../../hooks/useReducedMotion";
 import SectionReveal from "../shared/SectionReveal";
+import WavyWord from "../shared/WavyWord";
 
 const Skills = () => {
-  const prefersReducedMotion = useReducedMotion();
-
   return (
     <section id="skills" className="py-24 px-6 relative overflow-hidden">
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="max-w-5xl mx-auto relative z-10">
         <SectionReveal>
-          <div className="text-center mb-16">
+          <div className="text-center mb-12">
             <span
               className="inline-block px-4 py-2 rounded-full text-sm font-medium mb-4"
               style={{ backgroundColor: "rgba(140, 69, 85, 0.1)", color: "#8C4555" }}
@@ -18,19 +16,15 @@ const Skills = () => {
               My Expertise
             </span>
             <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: "#2C2A35" }}>
-              Technical <span style={{ color: "#8C4555" }}>Skills</span>
+              Technical <WavyWord>Skills</WavyWord>
             </h2>
-            <div
-              className="w-24 h-1 mx-auto rounded-full mb-6"
-              style={{ background: "linear-gradient(90deg, #8C4555, #B58169)" }}
-            />
             <p className="text-lg max-w-2xl mx-auto" style={{ color: "#65635a" }}>
               From shipping LLM agents and RAG pipelines to production web systems — these are the tools I build with.
             </p>
           </div>
         </SectionReveal>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           {skillGroups.map((group, gi) => {
             const groupSkills = skills.filter((s) => group.categories.includes(s.category));
             return (
@@ -40,8 +34,7 @@ const Skills = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ delay: gi * 0.06, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={prefersReducedMotion ? {} : { y: -4 }}
-                className="group relative h-full rounded-2xl p-6 overflow-hidden"
+                className="group relative h-full rounded-2xl p-5 overflow-hidden"
                 style={{
                   background: `linear-gradient(135deg, ${group.color}16, ${group.color}05)`,
                   border: `1px solid ${group.color}33`,
@@ -60,7 +53,7 @@ const Skills = () => {
                   >
                     <group.icon className="w-4 h-4" />
                   </span>
-                  <h3 className="font-bold text-lg" style={{ color: "#2C2A35" }}>
+                  <h3 className="font-bold text-base" style={{ color: "#2C2A35" }}>
                     {group.label}
                   </h3>
                   <span

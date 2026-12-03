@@ -6,6 +6,7 @@ import { BiPhoneCall } from "react-icons/bi";
 import { FaPaperPlane, FaCheckCircle, FaSpinner } from "react-icons/fa";
 import emailjs from "emailjs-com";
 import SectionReveal from "../shared/SectionReveal";
+import WavyWord from "../shared/WavyWord";
 
 // EmailJS service/template/public key are not secrets: they're required in the
 // client-side request either way, and Vite inlines VITE_* vars into the bundle
@@ -87,12 +88,8 @@ const Contact = () => {
               style={{ color: "#2C2A35" }}
             >
               Get in{" "}
-              <span style={{ color: "#8C4555" }}>Touch</span>
+              <WavyWord>Touch</WavyWord>
             </h2>
-            <div 
-              className="w-24 h-1 mx-auto rounded-full mb-6"
-              style={{ background: "linear-gradient(90deg, #8C4555, #B58169)" }}
-            />
             <p className="text-lg max-w-2xl mx-auto" style={{ color: "#65635a" }}>
               Ready to start your next project? Let's discuss how I can contribute to your team.
             </p>

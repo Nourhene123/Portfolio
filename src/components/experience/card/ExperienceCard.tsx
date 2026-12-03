@@ -65,7 +65,7 @@ export const ExperienceCard = memo(
             if (e.key === "Enter" || e.key === " ") onToggle();
           }}
         >
-          <div className="p-5 sm:p-6">
+          <div className="p-5">
             {/* Header row */}
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -121,7 +121,7 @@ export const ExperienceCard = memo(
             </div>
 
             {/* Role title */}
-            <h3 className="text-lg font-bold mb-3" style={{ color: "#2C2A35" }}>
+            <h3 className="text-base font-bold mb-3" style={{ color: "#2C2A35" }}>
               {exp.role}
             </h3>
 

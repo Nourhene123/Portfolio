@@ -17,7 +17,7 @@ const NavBar = () => {
       const isScrolled = window.scrollY > 50;
       setScrolled(isScrolled);
 
-      const sections = ["home", "about", "skills", "experience", "projects", "volunteering", "education", "contact"];
+      const sections = ["home", "about", "skills", "experience", "projects", "process", "volunteering", "education", "contact"];
 
       for (const section of sections) {
         const element = document.getElementById(section);
@@ -40,6 +40,7 @@ const NavBar = () => {
     { label: "Skills", href: "#skills" },
     { label: "Experience", href: "#experience" },
     { label: "Projects", href: "#projects" },
+    { label: "How I Work", href: "#process" },
     { label: "Volunteering", href: "#volunteering" },
     { label: "Education", href: "#education" },
     { label: "Contact", href: "#contact" },
@@ -96,14 +97,14 @@ const NavBar = () => {
               N
             </div>
             <span 
-              className="font-semibold text-lg hidden sm:block"
+              className="font-semibold text-lg hidden sm:block lg:hidden xl:block"
               style={{ color: '#2C2A35' }}
             >
               Portfolio
             </span>
           </a>
 
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
             {navItems.map((item) => {
               const isActive = activeSection === item.href.slice(1);
               return (
@@ -114,7 +115,7 @@ const NavBar = () => {
                     e.preventDefault();
                     handleNavClick(item.href);
                   }}
-                  className="px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300 hover:scale-105"
+                  className="px-2 xl:px-4 py-2 whitespace-nowrap text-sm font-medium rounded-lg transition-all duration-300 hover:scale-105"
                   style={getNavItemStyle(isActive)}
                 >
                   {item.label}
@@ -123,14 +124,14 @@ const NavBar = () => {
             })}
           </div>
 
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <a
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick("#contact");
               }}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-sm font-medium transition-all duration-300 group shadow-md hover:shadow-lg"
+              className="flex items-center gap-2 px-5 py-2.5 whitespace-nowrap rounded-full text-white text-sm font-medium transition-all duration-300 group shadow-md hover:shadow-lg"
               style={{ 
                 background: 'linear-gradient(135deg, #8C4555 0%, #B58169 100%)'
               }}
@@ -148,7 +149,7 @@ const NavBar = () => {
 
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 rounded-lg transition-all duration-300"
+            className="lg:hidden p-2 rounded-lg transition-all duration-300"
             style={{ color: '#8C4555' }}
             aria-label="Toggle menu"
             aria-expanded={isMenuOpen}
@@ -165,7 +166,7 @@ const NavBar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-x-0 top-[68px] z-40 md:hidden"
+            className="fixed inset-x-0 top-[68px] z-40 lg:hidden"
           >
             <div 
               className="mx-4 rounded-2xl p-5 shadow-2xl"

@@ -50,17 +50,12 @@ Interaction logic is kept out of components, so views stay declarative:
 
 | Hook | Responsibility |
 |---|---|
-| `useReducedMotion` | Tracks the OS `prefers-reduced-motion` setting live |
-| `useTyping` | Typewriter effect. It skips straight to the final text under reduced motion and cleans up its timers on unmount. |
 | `useCounter` | Animated counters, started by `IntersectionObserver` |
-| `useParticles` | Deterministic particle layout, stable across re-renders |
-| `use3DTilt` | Pointer-driven 3D tilt |
 
-On top of the hooks, the app root wraps everything in `<MotionConfig reducedMotion="user">`, so every Framer Motion animation also follows the OS setting, not only the components that check it explicitly.
+The app root wraps everything in `<MotionConfig reducedMotion="user">`, so every Framer Motion animation follows the OS reduced-motion setting.
 
 ### Performance
 - **Code splitting.** Everything below the hero is loaded with `React.lazy` and `Suspense`, behind an error boundary. If a section fails to load, the navigation, hero and footer stay usable.
-- **No render-time randomness.** Particle positions are computed deterministically instead of with `Math.random()` during render, which avoids layout jitter on re-render.
 - **Measured in production.** Vercel Speed Insights collects Core Web Vitals from real visitors, not only from lab runs.
 
 ### A single-page app instead of Next.js
@@ -76,7 +71,7 @@ The form sends email through EmailJS, so there's no server to host or secure. Th
 ```
 src/
 ├── components/   one folder per page section (home, about, experience, projects, …)
-│   └── shared/   cross-section UI: particle background, section reveal
+│   └── shared/   cross-section UI: section reveal
 ├── hooks/        reusable interaction and animation logic
 ├── data/         typed content: projects, skills
 ├── tools/        generic UI utilities: buttons, skeleton, scroll-to-top

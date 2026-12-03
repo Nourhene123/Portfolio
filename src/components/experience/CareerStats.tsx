@@ -15,11 +15,10 @@ const StatItem = ({ icon, value, label, color, delay }: StatItemProps) => (
     whileInView={{ opacity: 1, y: 0, scale: 1 }}
     viewport={{ once: true }}
     transition={{ delay, duration: 0.5, type: "spring", stiffness: 100 }}
-    whileHover={{ y: -5, scale: 1.02 }}
     className="relative group"
   >
     <div 
-      className="relative p-6 rounded-2xl overflow-hidden transition-all duration-300"
+      className="relative p-4 rounded-xl overflow-hidden transition-all duration-300"
       style={{ 
         background: "rgba(255, 255, 255, 0.8)",
         backdropFilter: "blur(10px)",
@@ -27,15 +26,15 @@ const StatItem = ({ icon, value, label, color, delay }: StatItemProps) => (
       }}
     >
       <div 
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-xl"
         style={{ 
           background: `radial-gradient(circle at center, ${color}15 0%, transparent 70%)`
         }}
       />
       
-      <div className="relative z-10 flex flex-col items-center text-center">
+      <div className="relative z-10 flex items-center gap-3">
         <motion.div 
-          className="w-14 h-14 rounded-xl flex items-center justify-center mb-3"
+          className="w-10 h-10 shrink-0 rounded-lg flex items-center justify-center"
           style={{ 
             background: `linear-gradient(135deg, ${color}20 0%, ${color}10 100%)`,
             border: `1px solid ${color}30`
@@ -46,8 +45,9 @@ const StatItem = ({ icon, value, label, color, delay }: StatItemProps) => (
           <span style={{ color }}>{icon}</span>
         </motion.div>
         
+        <div>
         <motion.span 
-          className="text-3xl font-bold mb-1"
+          className="text-2xl font-bold block"
           style={{ color: "#2C2A35" }}
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -57,9 +57,10 @@ const StatItem = ({ icon, value, label, color, delay }: StatItemProps) => (
           {value}
         </motion.span>
         
-        <span className="text-sm font-medium" style={{ color: "#65635a" }}>
+        <span className="text-xs font-medium" style={{ color: "#65635a" }}>
           {label}
         </span>
+        </div>
       </div>
     </div>
   </motion.div>
@@ -68,21 +69,21 @@ const StatItem = ({ icon, value, label, color, delay }: StatItemProps) => (
 export const CareerStats = () => {
   const stats = [
     {
-      icon: <FaBriefcase size={24} />,
+      icon: <FaBriefcase size={20} />,
       value: "3",
       label: "Internships",
       color: "#8C4555",
       delay: 0.1
     },
     {
-      icon: <FaCalendarAlt size={24} />,
+      icon: <FaCalendarAlt size={20} />,
       value: "12+",
       label: "Months Experience",
       color: "#B58169",
       delay: 0.2
     },
     {
-      icon: <FaCode size={24} />,
+      icon: <FaCode size={20} />,
       value: "25+",
       label: "Technologies",
       color: "#8C4555",
@@ -92,7 +93,7 @@ export const CareerStats = () => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10 max-w-3xl mx-auto">
       {stats.map((stat, index) => (
         <StatItem key={index} {...stat} />
       ))}
