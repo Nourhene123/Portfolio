@@ -7,7 +7,6 @@ import Skeleton from "./tools/Skeleton";
 import ScrollToTopButton from "./tools/ScrollToTopButton";
 
 import Home from "./components/home/Home";
-import ParticleBackground from "./components/shared/ParticleBackground";
 
 const About = React.lazy(() => import("./components/about/About"));
 const Skills = React.lazy(() => import("./components/skills/Skills"));
@@ -15,6 +14,7 @@ const Education = React.lazy(() => import("./components/education/Education"));
 const VolunteerExperience = React.lazy(() => import("./components/VolunteerExperience/VolunteerExperience"));
 const Experience = React.lazy(() => import("./components/experience/Experience"));
 const Projects = React.lazy(() => import("./components/projects/Projects"));
+const HowIWork = React.lazy(() => import("./components/howIWork/HowIWork"));
 const Contact = React.lazy(() => import("./components/contact/Contact"));
 
 class ErrorBoundary extends Component<
@@ -59,7 +59,6 @@ function App() {
   return (
     // reducedMotion="user": every Framer Motion animation honours the OS reduced-motion setting.
     <MotionConfig reducedMotion="user">
-      <ParticleBackground />
       <div
         className={`transition-opacity duration-1000 ease-in-out ${
           fadeIn ? "opacity-100" : "opacity-0"
@@ -74,6 +73,7 @@ function App() {
             <Skills />
             <Experience />
             <Projects />
+            <HowIWork />
             <VolunteerExperience />
             <Education />
             <Contact />

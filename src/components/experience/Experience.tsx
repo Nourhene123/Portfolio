@@ -4,6 +4,7 @@ import { EXPERIENCES } from "./Data";
 import { ExperienceCard } from "./card/ExperienceCard";
 import { CareerStats } from "./CareerStats";
 import { FaBriefcase } from "react-icons/fa";
+import WavyWord from "../shared/WavyWord";
 
 const Experience = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -14,14 +15,14 @@ const Experience = () => {
       id="experience"
       className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto relative z-10">
+      <div className="max-w-5xl mx-auto relative z-10">
         {/* Section header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-16"
+          className="text-center mb-12"
         >
           <span
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-4"
@@ -37,13 +38,8 @@ const Experience = () => {
 
           <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: "#2C2A35" }}>
             Professional{" "}
-            <span style={{ color: "#8C4555" }}>Experience</span>
+            <WavyWord>Experience</WavyWord>
           </h2>
-
-          <div
-            className="w-24 h-1 mx-auto rounded-full mb-6"
-            style={{ background: "linear-gradient(90deg, #8C4555, #B58169)" }}
-          />
 
           <p className="text-lg max-w-xl mx-auto" style={{ color: "#65635a" }}>
             3 internships across AI, web, and enterprise platforms — each one shipping real features to real users.

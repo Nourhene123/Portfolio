@@ -1,5 +1,6 @@
-import { useRef, useCallback, memo } from "react";
-import { motion, useMotionValue, useSpring, useTransform} from "framer-motion";
+import { memo } from "react";
+import { motion } from "framer-motion";
+import WavyWord from "../shared/WavyWord";
 import { 
   FaGraduationCap, 
   FaUniversity, 
@@ -63,11 +64,10 @@ const EducationStats = ({ education }: { education: EducationItem[] }) => {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ delay: idx * 0.1, type: "spring", stiffness: 100 }}
-          whileHover={{ y: -5, scale: 1.02 }}
           className="relative group"
         >
           <div 
-            className="relative p-5 rounded-xl overflow-hidden transition-all duration-300"
+            className="relative p-4 rounded-xl overflow-hidden transition-all duration-300"
             style={{ 
               background: "rgba(255, 255, 255, 0.8)",
               backdropFilter: "blur(10px)",
@@ -121,36 +121,10 @@ const Education3DCard = memo(({
   edu: EducationItem;
   index: number;
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  
-  const mouseXSpring = useSpring(x, { stiffness: 400, damping: 30 });
-  const mouseYSpring = useSpring(y, { stiffness: 400, damping: 30 });
-  
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["8deg", "-8deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
-  }, [x, y]);
-
-  const handleMouseLeave = useCallback(() => {
-    x.set(0);
-    y.set(0);
-  }, [x, y]);
-
   const IconComponent = edu.icon;
 
   return (
     <motion.div
-      ref={cardRef}
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -160,24 +134,14 @@ const Education3DCard = memo(({
         type: "spring",
         stiffness: 100
       }}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-        perspective: 1000,
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      className="row-span-4 grid grid-rows-subgrid gap-y-0 mb-6"
     >
-      <motion.article
-        whileHover={{ y: -6, scale: 1.01 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className="group relative rounded-2xl overflow-hidden h-full flex flex-col"
+      <article
+        className="group relative rounded-2xl overflow-hidden row-span-4 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-y-0"
         style={{
           backgroundColor: "rgba(255, 255, 255, 0.95)",
           border: `1px solid ${edu.color}25`,
           boxShadow: `0 4px 20px ${edu.color}10, 0 1px 3px rgba(0,0,0,0.05)`,
-          transformStyle: "preserve-3d",
         }}
       >
         <div 
@@ -194,20 +158,11 @@ const Education3DCard = memo(({
           }}
         />
 
-        <motion.div 
-          className="absolute inset-0 pointer-events-none"
-          initial={{ x: "-100%", opacity: 0 }}
-          whileHover={{ x: "100%", opacity: [0, 0.35, 0] }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-          style={{
-            background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)",
-          }}
-        />
-
-        <div className="relative z-10 p-6 md:p-8 pt-8 flex flex-col flex-1">
-          <div className="flex items-start gap-4 mb-6">
+        {/* display: contents — each child below is its own row of the card */}
+        <div className="contents [&>*]:relative [&>*]:z-10 [&>*]:mx-5">
+          <div className="flex items-start gap-3 mb-3 pt-6">
             <motion.div 
-              className="w-16 h-16 rounded-xl flex items-center justify-center"
+              className="w-11 h-11 flex-shrink-0 rounded-lg flex items-center justify-center"
               style={{
                 background: `linear-gradient(135deg, ${edu.color}15 0%, ${edu.color}08 100%)`,
                 border: `1px solid ${edu.color}30`,
@@ -216,18 +171,18 @@ const Education3DCard = memo(({
               whileHover={{ rotate: [0, -8, 8, 0], scale: 1.05 }}
               transition={{ duration: 0.5 }}
             >
-              <IconComponent className="w-8 h-8" style={{ color: edu.color }} />
+              <IconComponent className="w-5 h-5" style={{ color: edu.color }} />
             </motion.div>
             <div className="flex-1">
               <h3 
-                className="text-xl md:text-2xl font-bold mb-1"
+                className="text-base font-bold mb-1"
                 style={{ color: "#2C2A35" }}
               >
                 {edu.degree}
               </h3>
               <motion.p 
                 style={{ color: edu.color }} 
-                className="font-medium flex items-center gap-2"
+                className="text-sm font-medium flex items-center gap-2"
                 whileHover={{ x: 2 }}
               >
                 <FaUniversity className="w-4 h-4" />
@@ -236,9 +191,9 @@ const Education3DCard = memo(({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 text-sm mb-4">
+          <div className="flex flex-wrap content-start gap-2 text-xs mb-3">
             <motion.span 
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
               style={{ backgroundColor: `${edu.color}10`, color: "#65635a", border: `1px solid ${edu.color}20` }}
               whileHover={{ scale: 1.05, backgroundColor: `${edu.color}15` }}
             >
@@ -246,7 +201,7 @@ const Education3DCard = memo(({
               {edu.period}
             </motion.span>
             <motion.span 
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
               style={{ backgroundColor: `${edu.color}10`, color: "#65635a", border: `1px solid ${edu.color}20` }}
               whileHover={{ scale: 1.05, backgroundColor: `${edu.color}15` }}
             >
@@ -254,7 +209,7 @@ const Education3DCard = memo(({
               {edu.location}
             </motion.span>
             <motion.span 
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full"
               style={{ backgroundColor: `${edu.color}12`, color: edu.color, border: `1px solid ${edu.color}25` }}
               whileHover={{ scale: 1.05 }}
             >
@@ -263,18 +218,18 @@ const Education3DCard = memo(({
             </motion.span>
           </div>
 
-          <p className="mb-4 leading-relaxed flex-grow" style={{ color: "#65635a" }}>
+          <p className="text-sm mb-3 leading-relaxed" style={{ color: "#65635a" }}>
             {edu.description}
           </p>
 
           <motion.div
-            className="rounded-xl p-4"
+            className="rounded-xl p-3 mb-5"
             style={{
               backgroundColor: `${edu.color}06`,
               border: `1px solid ${edu.color}15`
             }}
           >
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2 mb-2">
               <FaMedal className="w-4 h-4" style={{ color: edu.color }} />
               <span 
                 className="text-xs font-semibold uppercase tracking-wide"
@@ -284,12 +239,12 @@ const Education3DCard = memo(({
               </span>
             </div>
             <div 
-              className="space-y-2"
+              className="space-y-1.5"
             >
               {edu.achievements.map((achievement, aIdx) => (
                 <motion.div
                   key={aIdx}
-                  className="flex items-start gap-2 text-sm"
+                  className="flex items-start gap-2 text-xs"
                   style={{ color: "#65635a" }}
                   initial={{ opacity: 0, x: -5 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -307,7 +262,7 @@ const Education3DCard = memo(({
             </div>
           </motion.div>
         </div>
-      </motion.article>
+      </article>
     </motion.div>
   );
 });
@@ -389,7 +344,7 @@ const Education = () => {
       id="education"
       className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="max-w-5xl mx-auto relative z-10">
         
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -403,7 +358,7 @@ const Education = () => {
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold mb-6"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-4"
             style={{ 
               backgroundColor: "rgba(140, 69, 85, 0.1)", 
               color: "#8C4555",
@@ -416,7 +371,7 @@ const Education = () => {
           </motion.div>
 
           <motion.h2 
-            className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4"
+            className="text-4xl md:text-5xl font-bold mb-4"
             style={{ color: "#2C2A35" }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -424,33 +379,7 @@ const Education = () => {
             transition={{ delay: 0.3, duration: 0.5 }}
           >
             My{" "}
-            <span
-              className="relative inline-block"
-              style={{ color: "#8C4555" }}
-            >
-              Education
-              <motion.svg
-                className="absolute -bottom-2 left-0 w-full"
-                viewBox="0 0 200 12"
-                preserveAspectRatio="none"
-                initial={{ pathLength: 0, opacity: 0 }}
-                whileInView={{ pathLength: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-              >
-                <motion.path
-                  d="M0,8 Q50,0 100,8 T200,8"
-                  fill="none"
-                  stroke="#8C4555"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.8, duration: 0.6 }}
-                />
-              </motion.svg>
-            </span>
+            <WavyWord>Education</WavyWord>
           </motion.h2>
 
           <motion.p 
@@ -467,7 +396,7 @@ const Education = () => {
 
         <EducationStats education={education} />
 
-        <div className="grid md:grid-cols-2 gap-6 mb-16">
+        <div className="grid md:grid-cols-2 gap-x-5 max-w-5xl mx-auto">
           {education.map((edu, idx) => (
             <Education3DCard
               key={edu.id}

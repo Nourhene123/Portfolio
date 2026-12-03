@@ -16,14 +16,12 @@ import {
   FaFilePowerpoint
 } from "react-icons/fa";
 import { projects, categoryColors, type Project, type ProjectCategory } from "../../data/projects.data";
-import { useReducedMotion } from "../../hooks/useReducedMotion";
-import { use3DTilt } from "../../hooks/use3DTilt";
+import WavyWord from "../shared/WavyWord";
 
 const categoryOrder: ProjectCategory[] = ["AI/ML", "Full-Stack", "Cloud", "DevOps"];
 
 
 const ProjectStats = ({ projects }: { projects: Project[] }) => {
-  const prefersReducedMotion = useReducedMotion();
   const stats = useMemo(() => [
     { 
       icon: <FaFolderOpen size={20} />, 
@@ -52,7 +50,7 @@ const ProjectStats = ({ projects }: { projects: Project[] }) => {
   ], [projects]);
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10 max-w-3xl mx-auto">
       {stats.map((stat, idx) => (
         <motion.div
           key={stat.label}
@@ -60,11 +58,10 @@ const ProjectStats = ({ projects }: { projects: Project[] }) => {
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ delay: idx * 0.1, type: "spring", stiffness: 100 }}
-          whileHover={{ y: prefersReducedMotion ? 0 : -5, scale: prefersReducedMotion ? 1 : 1.02 }}
           className="relative group"
         >
           <div 
-            className="relative p-5 rounded-xl overflow-hidden transition-all duration-300"
+            className="relative p-4 rounded-xl overflow-hidden transition-all duration-300"
             style={{ 
               background: "rgba(255, 255, 255, 0.8)",
               backdropFilter: "blur(10px)",
@@ -118,12 +115,6 @@ const Project3DCard = ({
   onClick: () => void;
   index: number;
 }) => {
-  const prefersReducedMotion = useReducedMotion();
-  const { ref: cardRef, rotateX, rotateY, handleMouseMove, handleMouseLeave } = use3DTilt({
-    stiffness: 400,
-    damping: 30,
-    rotateRange: 10
-  });
   const colors = categoryColors[project.category];
 
   const getInitials = (title: string): string => {
@@ -135,7 +126,6 @@ const Project3DCard = ({
 
   return (
     <motion.div
-      ref={cardRef}
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -145,26 +135,15 @@ const Project3DCard = ({
         type: "spring",
         stiffness: 100
       }}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-        perspective: 1000,
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       onClick={onClick}
       className="cursor-pointer"
     >
-      <motion.article
-        whileHover={{ y: prefersReducedMotion ? 0 : -8, scale: prefersReducedMotion ? 1 : 1.02 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
+      <article
         className="group relative rounded-2xl overflow-hidden h-full flex flex-col"
         style={{ 
           backgroundColor: "rgba(255, 255, 255, 0.95)",
           border: `1px solid ${colors.border}`,
           boxShadow: `0 4px 20px ${colors.text}10, 0 1px 3px rgba(0,0,0,0.05)`,
-          transformStyle: "preserve-3d",
         }}
       >
         <div
@@ -179,21 +158,11 @@ const Project3DCard = ({
           }}
         />
 
-        <motion.div 
-          className="absolute inset-0 pointer-events-none"
-          initial={{ x: "-100%", opacity: 0 }}
-          whileHover={{ x: "100%", opacity: [0, 0.4, 0] }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-          style={{
-            background: prefersReducedMotion ? "none" : "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)",
-          }}
-        />
-
-        <div className="relative z-10 p-6 flex flex-col h-full pt-8">
+        <div className="relative z-10 p-5 flex flex-col h-full pt-6">
          
           <div className="flex items-start justify-between mb-4">
             <motion.div 
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-lg font-bold"
+              className="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-bold"
               style={{
                 background: colors.gradient,
                 boxShadow: `0 4px 15px ${colors.text}40`
@@ -284,7 +253,7 @@ const Project3DCard = ({
           </div>
 
           <h3
-            className="text-xl font-bold mb-2 transition-colors duration-300"
+            className="text-base font-bold mb-2 transition-colors duration-300"
             style={{ color: "#2C2A35" }}
           >
             {project.title}
@@ -363,17 +332,12 @@ const Project3DCard = ({
               style={{ color: colors.text }}
             >
               View Details
-              <motion.span
-                animate={{ x: [0, 4, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                →
-              </motion.span>
+              <span>→</span>
             </span>
             <FaFolderOpen className="w-4 h-4" style={{ color: colors.text }} />
           </motion.div>
         </div>
-      </motion.article>
+      </article>
     </motion.div>
   );
 };
@@ -415,7 +379,7 @@ const Projects = () => {
         id="projects"
         className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
       >
-        <div className="max-w-7xl mx-auto relative z-10">
+        <div className="max-w-6xl mx-auto relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -428,7 +392,7 @@ const Projects = () => {
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold mb-6"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-4"
               style={{ 
                 backgroundColor: "rgba(140, 69, 85, 0.1)", 
                 color: "#8C4555",
@@ -441,7 +405,7 @@ const Projects = () => {
             </motion.div>
 
             <motion.h2 
-              className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4"
+              className="text-4xl md:text-5xl font-bold mb-4"
               style={{ color: "#2C2A35" }}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -449,33 +413,7 @@ const Projects = () => {
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               Featured{" "}
-              <span 
-                className="relative inline-block"
-                style={{ color: "#8C4555" }}
-              >
-                Projects
-                <motion.svg
-                  className="absolute -bottom-2 left-0 w-full"
-                  viewBox="0 0 200 12"
-                  preserveAspectRatio="none"
-                  initial={{ pathLength: 0, opacity: 0 }}
-                  whileInView={{ pathLength: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.6, duration: 0.8 }}
-                >
-                  <motion.path
-                    d="M0,8 Q50,0 100,8 T200,8"
-                    fill="none"
-                    stroke="#8C4555"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    initial={{ pathLength: 0 }}
-                    whileInView={{ pathLength: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.8, duration: 0.6 }}
-                  />
-                </motion.svg>
-              </span>
+              <WavyWord>Projects</WavyWord>
             </motion.h2>
 
             <motion.p 
@@ -540,7 +478,7 @@ const Projects = () => {
 
           <motion.div 
             layout
-            className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto"
           >
             <AnimatePresence mode="popLayout">
               {filteredProjects.map((project, i) => (

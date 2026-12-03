@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback, memo } from "react";
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { useState, useCallback, memo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   FaCalendarAlt,
   FaExternalLinkAlt,
@@ -16,7 +16,10 @@ import {
   FaLinkedin,
   FaImage,
   FaAward,
+  FaExpand,
 } from "react-icons/fa";
+import PhotoLightbox from "./PhotoLightbox";
+import WavyWord from "../shared/WavyWord";
 
 interface VolunteerExperience {
   id: string;
@@ -67,7 +70,7 @@ const VolunteerStats = ({ experiences }: { experiences: VolunteerExperience[] })
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10 max-w-3xl mx-auto">
       {stats.map((stat, idx) => (
         <motion.div
           key={stat.label}
@@ -75,11 +78,10 @@ const VolunteerStats = ({ experiences }: { experiences: VolunteerExperience[] })
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ delay: idx * 0.1, type: "spring", stiffness: 100 }}
-          whileHover={{ y: -5, scale: 1.02 }}
           className="relative group"
         >
           <div 
-            className="relative p-5 rounded-xl overflow-hidden transition-all duration-300"
+            className="relative p-4 rounded-xl overflow-hidden transition-all duration-300"
             style={{ 
               background: "rgba(255, 255, 255, 0.8)",
               backdropFilter: "blur(10px)",
@@ -113,7 +115,7 @@ const VolunteerStats = ({ experiences }: { experiences: VolunteerExperience[] })
                 >
                   {stat.value}
                 </motion.span>
-                <span className="text-xs font-medium" style={{ color: "#65635a" }}>
+                <span className="text-xs font-medium whitespace-nowrap" style={{ color: "#65635a" }}>
                   {stat.label}
                 </span>
               </div>
@@ -183,19 +185,25 @@ const PhotoCarousel = ({
   color,
   label,
   icon,
+  cover = false,
 }: {
   photos: string[];
   captions?: string[];
   color: string;
   label: string;
   icon: "photo" | "certificate";
+  /** Full-width header image at the top of a card: no title row or frame. */
+  cover?: boolean;
 }) => {
   const [current, setCurrent] = useState(0);
+  const [isViewerOpen, setViewerOpen] = useState(false);
   const total = photos.length;
 
-  const paginate = (dir: number) => {
-    setCurrent((prev) => (prev + dir + total) % total);
-  };
+  const paginate = useCallback(
+    (dir: number) => setCurrent((prev) => (prev + dir + total) % total),
+    [total],
+  );
+  const closeViewer = useCallback(() => setViewerOpen(false), []);
 
   const swipeConfidenceThreshold = 50;
   const handleDragEnd = (_: unknown, info: { offset: { x: number }; velocity: { x: number } }) => {
@@ -209,17 +217,18 @@ const PhotoCarousel = ({
     dragConstraints: { left: 0, right: 0 },
     dragElastic: 0.7,
     onDragEnd: handleDragEnd,
-    onClick: () => window.open(photos[current], "_blank"),
+    onTap: () => setViewerOpen(true),
   };
 
   return (
     <motion.div
-      className="mb-4 pb-4"
-      style={{ borderBottom: `1px solid ${color}12` }}
+      className={cover ? "relative z-10" : "mb-4 pb-4"}
+      style={cover ? undefined : { borderBottom: `1px solid ${color}12` }}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
     >
+      {!cover && (
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           {icon === "photo" ? (
@@ -237,8 +246,12 @@ const PhotoCarousel = ({
           </span>
         )}
       </div>
+      )}
 
-      <div className="relative overflow-hidden rounded-xl" style={{ border: `1px solid ${color}20` }}>
+      <div
+        className={cover ? "relative overflow-hidden" : "relative overflow-hidden rounded-xl"}
+        style={cover ? undefined : { border: `1px solid ${color}20` }}
+      >
         <div className="relative w-full aspect-[16/10] overflow-hidden bg-black/5">
           <AnimatePresence initial={false} mode="popLayout">
             <MediaItem
@@ -255,6 +268,15 @@ const PhotoCarousel = ({
               <span className="text-xs font-medium text-white">{captions[current]}</span>
             </div>
           )}
+
+          <button
+            onClick={(e) => { e.stopPropagation(); setViewerOpen(true); }}
+            className="absolute right-2 top-3 w-8 h-8 rounded-full flex items-center justify-center bg-white/80 backdrop-blur-sm shadow-md transition-transform hover:scale-110"
+            style={{ color }}
+            aria-label={`View ${label.toLowerCase()} full screen`}
+          >
+            <FaExpand className="w-3 h-3" />
+          </button>
 
           {/* Navigation arrows */}
           {total > 1 && (
@@ -281,7 +303,13 @@ const PhotoCarousel = ({
 
         {/* Dots */}
         {total > 1 && (
-          <div className="flex justify-center gap-1.5 py-2 bg-white/50">
+          <div
+            className={
+              cover
+                ? "absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-sm"
+                : "flex justify-center gap-1.5 py-2 bg-white/50"
+            }
+          >
             {photos.map((_, idx) => (
               <button
                 key={idx}
@@ -297,6 +325,18 @@ const PhotoCarousel = ({
           </div>
         )}
       </div>
+
+      {isViewerOpen && (
+        <PhotoLightbox
+          src={photos[current]}
+          alt={captions?.[current] ?? `${label} ${current + 1}`}
+          isVideo={isVideo(photos[current])}
+          position={current + 1}
+          total={total}
+          onPaginate={paginate}
+          onClose={closeViewer}
+        />
+      )}
     </motion.div>
   );
 };
@@ -312,31 +352,6 @@ const Volunteer3DCard = memo(({
   onToggle: () => void;
   index: number;
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  
-  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 25 });
-  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 25 });
-  
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["8deg", "-8deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
-    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
-    x.set(xPct);
-    y.set(yPct);
-  }, [x, y]);
-
-  const handleMouseLeave = useCallback(() => {
-    x.set(0);
-    y.set(0);
-  }, [x, y]);
-
   const getInitials = (title: string) => {
     const w = title.trim().split(/\s+/).filter(s => s.length > 0);
     return w.length >= 2 ? (w[0][0] + w[1][0]).toUpperCase() : title.slice(0, 2).toUpperCase();
@@ -344,7 +359,6 @@ const Volunteer3DCard = memo(({
 
   return (
     <motion.div
-      ref={cardRef}
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -354,28 +368,18 @@ const Volunteer3DCard = memo(({
         type: "spring",
         stiffness: 100
       }}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: "preserve-3d",
-        perspective: 1000,
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      className="row-span-9 grid grid-rows-subgrid gap-y-0 mb-6"
     >
-      <motion.article
-        whileHover={{ y: -4 }}
-        transition={{ type: "spring", stiffness: 300, damping: 25 }}
-        className="group relative rounded-2xl overflow-hidden h-full flex flex-col cursor-pointer"
+      <article
+        className="group relative rounded-2xl overflow-hidden row-span-9 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-y-0"
         style={{ 
           backgroundColor: "rgba(255, 255, 255, 0.95)",
           border: `1px solid ${exp.color}25`,
           boxShadow: `0 4px 20px ${exp.color}10, 0 1px 3px rgba(0,0,0,0.05)`,
-          transformStyle: "preserve-3d",
         }}
       >
         <div 
-          className="absolute top-0 left-0 right-0 h-1 transition-all duration-300 group-hover:h-1.5"
+          className="absolute top-0 left-0 right-0 z-20 h-1 transition-all duration-300 group-hover:h-1.5"
           style={{ 
             background: `linear-gradient(90deg, ${exp.color} 0%, #B58169 100%)` 
           }} 
@@ -388,21 +392,23 @@ const Volunteer3DCard = memo(({
           }}
         />
 
-        <motion.div 
-          className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-          initial={{ x: "-100%" }}
-          whileHover={{ x: "100%" }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          style={{
-            background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)",
-          }}
-        />
+        {exp.photos && exp.photos.length > 0 ? (
+          <PhotoCarousel photos={exp.photos} color={exp.color} label="Photos" icon="photo" cover />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="w-full aspect-[16/10] flex items-center justify-center"
+            style={{ backgroundColor: `${exp.color}10`, color: `${exp.color}60` }}
+          >
+            <FaHandsHelping className="w-12 h-12" />
+          </div>
+        )}
 
-        <div className="relative z-10 p-6 flex flex-col h-full pt-8">
-     
-          <div className="flex items-start justify-between mb-4">
+        {/* display: contents — each child below is its own row of the card */}
+        <div className="contents [&>*]:relative [&>*]:z-10 [&>*]:mx-5">
+          <div className="flex items-start justify-between mb-3 pt-5">
             <motion.div 
-              className="w-14 h-14 rounded-xl flex items-center justify-center text-lg font-bold"
+              className="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-bold"
               style={{
                 background: `linear-gradient(135deg, ${exp.color}15 0%, ${exp.color}08 100%)`,
                 border: `1px solid ${exp.color}30`,
@@ -427,7 +433,7 @@ const Volunteer3DCard = memo(({
           </div>
 
           <h3
-            className="text-lg font-bold mb-1 transition-colors duration-300 sm:min-h-[3.5rem]"
+            className="text-base font-bold mb-1 transition-colors duration-300"
             style={{ color: "#2C2A35" }}
           >
             {exp.title}
@@ -442,7 +448,7 @@ const Volunteer3DCard = memo(({
           </motion.p>
 
           <p
-            className="text-sm mb-4 sm:min-h-[2.75rem]"
+            className="text-sm mb-4"
             style={{ color: "#65635a" }}
           >
             {exp.short}
@@ -491,7 +497,7 @@ const Volunteer3DCard = memo(({
               e.stopPropagation();
               onToggle();
             }}
-            className="flex items-center gap-2 text-sm font-medium mb-3 transition-colors duration-300 px-3 py-1.5 rounded-lg self-start"
+            className="flex items-center gap-2 text-sm font-medium mb-3 transition-colors duration-300 px-3 py-1.5 rounded-lg justify-self-start self-start"
             style={{ 
               color: exp.color,
               backgroundColor: isExpanded ? `${exp.color}15` : "transparent",
@@ -525,6 +531,7 @@ const Volunteer3DCard = memo(({
             </AnimatePresence>
           </motion.button>
 
+          <div>
           <AnimatePresence>
             {isExpanded && (
               <motion.div
@@ -556,11 +563,6 @@ const Volunteer3DCard = memo(({
                   ))}
                 </ul>
 
-                {/* Photos Swipeable Carousel */}
-                {exp.photos && exp.photos.length > 0 && (
-                  <PhotoCarousel photos={exp.photos} color={exp.color} label="Photos" icon="photo" />
-                )}
-
                 {/* Certificates Swipeable Carousel */}
                 {exp.certificates && exp.certificates.length > 0 && (
                   <PhotoCarousel
@@ -574,8 +576,10 @@ const Volunteer3DCard = memo(({
               </motion.div>
             )}
           </AnimatePresence>
+          </div>
 
-          <div className="flex flex-wrap gap-2 mt-auto">
+          <div className="pb-6">
+          <div className="flex flex-wrap gap-2">
             {exp.technologies.map((t, idx) => (
               <motion.span
                 key={idx}
@@ -616,16 +620,12 @@ const Volunteer3DCard = memo(({
             >
               <FaLinkedin className="w-4 h-4" />
               <span>View on LinkedIn</span>
-              <motion.span
-                animate={{ x: [0, 3, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                <FaExternalLinkAlt className="w-3 h-3" />
-              </motion.span>
+              <FaExternalLinkAlt className="w-3 h-3" />
             </motion.a>
           )}
+          </div>
         </div>
-      </motion.article>
+      </article>
     </motion.div>
   );
 });
@@ -836,7 +836,7 @@ const VolunteerExperience = () => {
       id="volunteering"
       className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto relative z-10">
+      <div className="max-w-6xl mx-auto relative z-10">
        
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -850,7 +850,7 @@ const VolunteerExperience = () => {
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold mb-6"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-4"
             style={{ 
               backgroundColor: "rgba(140, 69, 85, 0.1)", 
               color: "#8C4555",
@@ -863,7 +863,7 @@ const VolunteerExperience = () => {
           </motion.div>
 
           <motion.h2 
-            className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4"
+            className="text-4xl md:text-5xl font-bold mb-4"
             style={{ color: "#2C2A35" }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -871,33 +871,7 @@ const VolunteerExperience = () => {
             transition={{ delay: 0.3, duration: 0.5 }}
           >
             Volunteering{" "}
-            <span 
-              className="relative inline-block"
-              style={{ color: "#8C4555" }}
-            >
-              Experience
-              <motion.svg
-                className="absolute -bottom-2 left-0 w-full"
-                viewBox="0 0 200 12"
-                preserveAspectRatio="none"
-                initial={{ pathLength: 0, opacity: 0 }}
-                whileInView={{ pathLength: 1, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-              >
-                <motion.path
-                  d="M0,8 Q50,0 100,8 T200,8"
-                  fill="none"
-                  stroke="#8C4555"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.8, duration: 0.6 }}
-                />
-              </motion.svg>
-            </span>
+            <WavyWord>Experience</WavyWord>
           </motion.h2>
 
           <motion.p 
@@ -915,7 +889,7 @@ const VolunteerExperience = () => {
 
         <motion.div 
           layout
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-5 max-w-5xl mx-auto"
         >
           <AnimatePresence mode="popLayout">
             {experiences.map((exp, i) => (
